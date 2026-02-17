@@ -27,11 +27,10 @@ The wrapper script points all calls from wsl to 1Password CLI to execute your 1P
 Create the file `/usr/local/bin/op` and paste the contents of the below script in there
 ```bash
 #!/bin/bash
+cd /mnt/c
 
-# Find base folder for 1Password CLI in current user's Windows WinGet Packages
-WIN_OP_BASE="/mnt/c/Users/$(cmd.exe /c echo %USERNAME% | tr -d '\r')/AppData/Local/Microsoft/WinGet/Packages"
-
-# Find the latest folder matching the pattern (AgileBits.1Password.CLI*)
+WIN_USERNAME=$(cmd.exe /c echo %USERNAME% 2>/dev/null | tr -d '\r')
+WIN_OP_BASE="/mnt/c/Users/$WIN_USERNAME/AppData/Local/Microsoft/WinGet/Packages"
 OP_DIR=$(ls -td "$WIN_OP_BASE"/AgileBits.1Password.CLI* 2>/dev/null | head -n1)
 
 if [ -z "$OP_DIR" ]; then
@@ -41,5 +40,6 @@ fi
 
 mapfile -d '' op_env_vars < <(env -0 | grep -z ^OP_ | cut -z -d= -f1)
 export WSLENV="${WSLENV:-}:$(IFS=:; echo "${op_env_vars[*]}")"
-exec $OP_DIR/op.exe "$@"
+exec "$OP_DIR/op.exe" "$@"
+
 ```
