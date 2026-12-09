@@ -6,10 +6,15 @@ Install 1Password CLI on Windows
 ```powershell
 powershell.exe -NoProfile -Command "winget install --id AgileBits.1Password.CLI --silent --accept-package-agreements --accept-source-agreements"
 ```
-Remove 1Password CLI in WSL & Install Wrapper Script
+Download the wrapper script from this repo at a pinned commit and check its checksum
 ```bash
-sudo apt remove 1password-cli -y && sudo curl https://raw.githubusercontent.com/brendanpolin/1Password-CLI-WSL-Integration/refs/heads/main/op -o /usr/local/bin/op && sudo chmod +x /usr/local/bin/op
+curl -fsSL -o /tmp/op-wsl https://raw.githubusercontent.com/Gemma-Analytics/1Password-CLI-WSL-Integration/2f5add7c7aaa9560acbc41ca9095bbab7fe6da72/op && sha256sum /tmp/op-wsl
 ```
+Expected: `8308c9c2b647709dbeb854e75514f4f8d2e0cfb6ae8e3ff6fa6f2f96d1dbd6d0`. Only if it matches, remove the native CLI and install the wrapper (run in a WSL terminal, `sudo` asks for your password):
+```bash
+sudo apt remove 1password-cli -y && sudo install -m 755 /tmp/op-wsl /usr/local/bin/op && rm /tmp/op-wsl
+```
+When the `op` script changes, update the commit and the checksum here, and in the `1password` skill of `Gemma-Analytics/gemma-agentic-toolkit`.
 
 # Prerequisites
 Ensure 1password-cli is removed in WSL
